@@ -1,6 +1,14 @@
 #!/usr/bin/env python
 import sys
+from pathlib import Path
+
+# Add the 'src' directory to the Python path
+src_dir = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(src_dir))
+
 import warnings
+from fastapi import FastAPI
+from pydantic import BaseModel
 
 from datetime import datetime
 
@@ -13,6 +21,11 @@ warnings.filterwarnings("ignore", category=SyntaxWarning, module="pysbd")
 # Replace with inputs you want to test with, it will automatically
 # interpolate any tasks and agents information
 
+
+app = FastAPI()
+
+@app.post("/run")
+
 def run():
     """
     Run the crew.
@@ -23,7 +36,8 @@ def run():
     }
     
     try:
-        GmailAgent().crew().kickoff(inputs=inputs)
+        result = GmailAgent().crew().kickoff(inputs=inputs)
+        return {"result": result}
     except Exception as e:
         raise Exception(f"An error occurred while running the crew: {e}")
 
